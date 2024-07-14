@@ -135,7 +135,7 @@ prompt_pure_set_colors() {
 }
 
 prompt_pure_set_path_separator() {
-	typeset -g prompt_pure_path_segment="%F{${prompt_pure_colors[path]}}%~%f"
+	typeset -g prompt_pure_path_segment="%F{${prompt_pure_colors[path]}}$(prompt_pure_pwd)%f"
 
 	if zstyle -t ':prompt:pure:path:separator' dim; then
 		typeset -g prompt_pure_path_separator_dimmed=1
@@ -244,6 +244,16 @@ prompt_pure_preprompt_render() {
 	fi
 
 	typeset -g prompt_pure_last_prompt=$prompt_fingerprint
+}
+
+prompt_pure_pwd() {
+	if git rev-parse --is-inside-work-tree &>/dev/null; then
+		local git_root="$(git rev-parse --show-toplevel)"
+		local base_dir="$(dirname "$git_root")"
+		print ${PWD/#$base_dir/\#}
+	else
+		print '%~'
+	fi
 }
 
 prompt_pure_precmd() {
